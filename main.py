@@ -1,13 +1,10 @@
 import time
 import urandom
 
-ts = int(time.time())
-value = (urandom.getrandbits(10) / 1023) * 100
-value = round(value, 2)
+SAMPLE_PERIOD_SEC = 5
+count = 0
 
-print("Timestamp: {}, Value: {}".format(ts, value))
-
-# ver si existe el archivo y sino crearlo con header
+# asegurar header una vez
 try:
     f = open("log.csv", "r")
     f.close()
@@ -16,14 +13,22 @@ except OSError:
     f.write("ts,value\n")
     f.close()
 
-# agregar el valor al archivo
-f = open("log.csv", "a")
-f.write("{},{}\n".format(ts, value))
-f.close()
+print("Logger started")
 
-print("Value logged to log.csv")
+while True:
+    ts = int(time.time())
+    value = (urandom.getrandbits(10) / 1023) * 100
+    value = round(value, 2)
+    line = "{},{}\n".format(ts, value)
+    f = open("log.csv", "a")
+    f.write(line)
+    f.close()
+    count += 1
+    print("sample #{} -> {}".format(count, line.strip()))
+    time.sleep(SAMPLE_PERIOD_SEC)
+
 
 # Para leer el archivo completo
-#f = open("log.csv", "r")
-#print(f.read())
-#f.close()
+f = open("log.csv", "r")
+print(f.read())
+f.close()
